@@ -26,6 +26,11 @@ class Symptoms(PollenEntity, NumberEntity):
     _attr_native_step = 1
     _attr_mode = NumberMode.SLIDER
 
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        # Also noted from the evening message: show it at once.
+        self.async_on_remove(self.coordinator.journal.async_add_listener(self.async_write_ha_state))
+
     @property
     def available(self) -> bool:
         """They can be noted even when no source answers."""
@@ -39,4 +44,3 @@ class Symptoms(PollenEntity, NumberEntity):
         await self.coordinator.journal.async_note(
             dt_util.now().date(), int(value), self.coordinator.risk()
         )
-        self.async_write_ha_state()

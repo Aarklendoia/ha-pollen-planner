@@ -43,6 +43,13 @@ Le compte Atmo Data peut être ajouté après coup : ⋮ → *Reconfigurer*.
 | Symptômes du jour | de 0 à 5, à noter ; inconnu tant que rien n'est noté |
 | Source, Dernières données | diagnostic |
 
+## Carte
+
+La [carte Pollen Planner](https://github.com/Aarklendoia/ha-pollen-planner-card)
+montre les trois jours, la courbe heure par heure avec l'heure pour aérer, la
+saisie des symptômes et la saison : les symptômes moyens selon le niveau, à côté
+de votre seuil. Elle s'installe à part, dans HACS (catégorie *Tableau de bord*).
+
 ## Messages
 
 - **Le soir** (20 h par défaut) : le risque de demain s'il atteint le seuil, et,
@@ -68,7 +75,8 @@ usage non commercial.
 Pollen Planner forecasts the **grass pollen** risk from Atmo France (France, free
 account) and Open-Meteo/CAMS (Europe, no account). It warns you the evening before,
 and again only if the day gets worse, suggests the best hour to air, and keeps a
-local journal of your symptoms (0 to 5). It controls nothing. Without an Atmo Data
+local journal of your symptoms (0 to 5). It controls nothing. A
+[card](https://github.com/Aarklendoia/ha-pollen-planner-card) shows it all. Without an Atmo Data
 account the levels are estimated from provisional thresholds.
 
-[Développement](docs/development.md) · [Feuille de route](docs/roadmap.md) · Licence MIT
+[Développement](docs/development.md) · [WebSocket](docs/websocket.md) · [Feuille de route](docs/roadmap.md) · Licence MIT
