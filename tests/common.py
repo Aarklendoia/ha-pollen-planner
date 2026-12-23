@@ -8,7 +8,7 @@ TODAY = date(2026, 6, 10)
 NOW = datetime(2026, 6, 10, 10, 0, tzinfo=PARIS)
 
 LOGIN = "https://admindata.atmo-france.org/api/login"
-ATMO = r"^https://admindata\.atmo-france\.org/api/data/122/.*"
+ATMO = r"^https://admindata\.atmo-france\.org/api/v2/data/indices/pollens.*"
 OPEN_METEO = r"^https://air-quality-api\.open-meteo\.com/v1/air-quality.*"
 COMMUNES = r"^https://geo\.api\.gouv\.fr/communes.*"
 

@@ -12,7 +12,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from custom_components.pollen_planner.const import DOMAIN
-from tests.common import ACCOUNT, NOW, PLACE, atmo, meteo
+from tests.common import ACCOUNT, NOW, PLACE, TODAY, atmo, feature, meteo
 
 TODAY_LEVEL, TOMORROW_LEVEL = "sensor.pollens_grass_today", "sensor.pollens_grass_tomorrow"
 RISK, SYMPTOMS = "binary_sensor.pollens_risk_tomorrow", "number.pollens_symptoms_today"
@@ -50,6 +50,22 @@ async def test_atmo_first_then_open_meteo(hass: HomeAssistant, june, services) -
     assert (day_after.state, day_after.attributes["source"]) == ("5", "open_meteo")
     assert state(hass, RISK) == "on"
     assert state(hass, "sensor.pollens_source") == "atmo_france"
+
+
+async def test_atmo_asked_from_yesterday(
+    hass: HomeAssistant, june, services, aioclient_mock
+) -> None:
+    services(atmo={"features": [feature(-1, 6), *atmo(2, 4)["features"]]}, meteo=meteo(0, 0))
+    await start(hass)
+    assert [state(hass, e) for e in (TODAY_LEVEL, TOMORROW_LEVEL)] == ["2", "4"]
+    url = next(call[1] for call in aioclient_mock.mock_calls if "pollens" in str(call[1]))
+    assert dict(url.query) == {
+        "format": "geojson",
+        "code_zone": ACCOUNT["insee"],
+        "date_historique": str(TODAY - timedelta(days=1)),
+        "date": str(TODAY + timedelta(days=2)),
+        "with_geom": "false",
+    }
 
 
 async def test_without_account(hass: HomeAssistant, june, services, aioclient_mock) -> None:

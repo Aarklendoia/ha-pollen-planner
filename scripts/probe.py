@@ -15,7 +15,7 @@ import os
 from pathlib import Path
 import sys
 from urllib.error import URLError
-from urllib.parse import quote, urlencode
+from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -89,11 +89,13 @@ def main() -> None:
             account = {"username": username, "password": os.environ["ATMO_PASSWORD"]}
             token = ask(f"{ATMO}/login", account)["token"]
             query = {
-                "code_zone": {"operator": "=", "value": args.insee},
-                "date_ech": {"operator": ">=", "value": args.since.isoformat()},
+                "format": "geojson",
+                "code_zone": args.insee,
+                "date_historique": args.since.isoformat(),
+                "date": (date.today() + timedelta(days=2)).isoformat(),
+                "with_geom": "false",
             }
-            url = f"{ATMO}/data/122/{quote(json.dumps(query, separators=(',', ':')))}"
-            payload = ask(f"{url}?withGeom=false", token=token)
+            payload = ask(f"{ATMO}/v2/data/indices/pollens?{urlencode(query)}", token=token)
             if args.raw and payload.get("features"):
                 print(json.dumps(payload["features"][0], indent=2, ensure_ascii=False))
             atmo = engine.parse_atmo(payload)
