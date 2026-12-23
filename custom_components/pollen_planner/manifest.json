@@ -1,0 +1,17 @@
+{
+  "domain": "pollen_planner",
+  "name": "Pollen Planner",
+  "after_dependencies": [
+    "mobile_app"
+  ],
+  "codeowners": [
+    "@Aarklendoia"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/Aarklendoia/ha-pollen-planner",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Aarklendoia/ha-pollen-planner/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

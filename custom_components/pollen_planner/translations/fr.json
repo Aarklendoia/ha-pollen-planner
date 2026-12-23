@@ -1,0 +1,151 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pollen Planner",
+        "description": "Le compte Atmo Data est facultatif. Sans lui, les niveaux sont estimés à partir d'Open-Meteo.",
+        "data": {
+          "name": "Nom",
+          "location": "Lieu",
+          "username": "Identifiant Atmo Data",
+          "password": "Mot de passe Atmo Data"
+        }
+      },
+      "alerts": {
+        "title": "Alertes",
+        "data": {
+          "threshold": "Alerter à partir du niveau",
+          "evening_time": "Heure du message du soir",
+          "notify_action": "Notifier avec",
+          "ask_symptoms": "Demander les symptômes du jour"
+        },
+        "data_description": {
+          "threshold": "De 1 (très faible) à 6 (extrêmement élevé).",
+          "notify_action": "Vide : aucun message. Les boutons de symptômes demandent l'application Companion (mobile_app_…).",
+          "ask_symptoms": "Seulement les jours où le niveau atteint au moins 2."
+        }
+      },
+      "reconfigure": {
+        "title": "Lieu et compte",
+        "description": "Le compte Atmo Data est facultatif. Sans lui, les niveaux sont estimés à partir d'Open-Meteo. Laisser l'identifiant et le mot de passe vides retire le compte.",
+        "data": {
+          "location": "Lieu",
+          "username": "Identifiant Atmo Data",
+          "password": "Mot de passe Atmo Data"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Compte Atmo Data refusé",
+        "description": "En attendant, les niveaux viennent d'Open-Meteo.",
+        "data": {
+          "username": "Identifiant Atmo Data",
+          "password": "Mot de passe Atmo Data"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Identifiant ou mot de passe refusé par Atmo Data.",
+      "cannot_connect": "Le service ne répond pas. Réessayez plus tard.",
+      "no_commune": "Aucune commune française à cet endroit : retirez le compte Atmo Data ou déplacez le lieu.",
+      "incomplete_account": "Indiquez l'identifiant et le mot de passe, ou aucun des deux."
+    },
+    "abort": {
+      "reconfigure_successful": "Réglages enregistrés.",
+      "reauth_successful": "Compte Atmo Data accepté."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Alertes",
+        "data": {
+          "threshold": "Alerter à partir du niveau",
+          "evening_time": "Heure du message du soir",
+          "notify_action": "Notifier avec",
+          "ask_symptoms": "Demander les symptômes du jour"
+        },
+        "data_description": {
+          "threshold": "De 1 (très faible) à 6 (extrêmement élevé).",
+          "notify_action": "Vide : aucun message. Les boutons de symptômes demandent l'application Companion (mobile_app_…).",
+          "ask_symptoms": "Seulement les jours où le niveau atteint au moins 2."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "risk_tomorrow": {
+        "name": "Risque demain",
+        "state": {
+          "on": "Oui",
+          "off": "Non"
+        }
+      }
+    },
+    "number": {
+      "symptoms": {
+        "name": "Symptômes du jour"
+      }
+    },
+    "sensor": {
+      "level_today": {
+        "name": "Graminées aujourd'hui",
+        "state_attributes": {
+          "grains_m3": {
+            "name": "Grains par m³"
+          },
+          "source": {
+            "name": "Source",
+            "state": {
+              "atmo_france": "Atmo France",
+              "open_meteo": "Open-Meteo"
+            }
+          }
+        }
+      },
+      "level_tomorrow": {
+        "name": "Graminées demain",
+        "state_attributes": {
+          "grains_m3": {
+            "name": "Grains par m³"
+          },
+          "source": {
+            "name": "Source",
+            "state": {
+              "atmo_france": "Atmo France",
+              "open_meteo": "Open-Meteo"
+            }
+          }
+        }
+      },
+      "level_day_after": {
+        "name": "Graminées après-demain",
+        "state_attributes": {
+          "grains_m3": {
+            "name": "Grains par m³"
+          },
+          "source": {
+            "name": "Source",
+            "state": {
+              "atmo_france": "Atmo France",
+              "open_meteo": "Open-Meteo"
+            }
+          }
+        }
+      },
+      "airing": {
+        "name": "Meilleure heure pour aérer"
+      },
+      "source": {
+        "name": "Source",
+        "state": {
+          "atmo_france": "Atmo France",
+          "open_meteo": "Open-Meteo"
+        }
+      },
+      "last_read": {
+        "name": "Dernières données"
+      }
+    }
+  }
+}

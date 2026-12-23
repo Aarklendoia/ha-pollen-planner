@@ -1,0 +1,57 @@
+"""What is kept between restarts: the symptoms noted, and the alerts already sent.
+
+It stays in Home Assistant's own storage (.storage), and is never sent anywhere.
+"""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.storage import Store
+
+from .const import DOMAIN
+from .engine import DayRisk
+
+STORAGE_VERSION = 1
+
+
+def store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
+    return Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry_id}", private=True)
+
+
+class Journal:
+    def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
+        self._store = store(hass, entry_id)
+        # By ISO day: {"score", "level", "grains", "source"}.
+        self.symptoms: dict[str, dict[str, Any]] = {}
+        # By ISO day: the level last announced for it.
+        self.announced: dict[str, int] = {}
+
+    async def async_load(self) -> None:
+        data = await self._store.async_load() or {}
+        self.symptoms = data.get("symptoms", {})
+        self.announced = data.get("announced", {})
+
+    async def _async_save(self) -> None:
+        await self._store.async_save({"symptoms": self.symptoms, "announced": self.announced})
+
+    def score(self, day: date) -> int | None:
+        return self.symptoms.get(day.isoformat(), {}).get("score")
+
+    async def async_note(self, day: date, score: int, risk: DayRisk | None) -> None:
+        """Note the symptoms beside the pollen of that day: the learning needs both."""
+        self.symptoms[day.isoformat()] = {
+            "score": score,
+            "level": risk.level if risk else None,
+            "grains": risk.grains if risk else None,
+            "source": risk.source.value if risk else None,
+        }
+        await self._async_save()
+
+    async def async_announced(self, day: date, level: int) -> None:
+        oldest = (day - timedelta(days=7)).isoformat()
+        self.announced = {d: v for d, v in self.announced.items() if d >= oldest}
+        self.announced[day.isoformat()] = level
+        await self._async_save()

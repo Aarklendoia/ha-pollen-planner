@@ -1,0 +1,37 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "risk_tomorrow": {
+        "default": "mdi:shield-check-outline",
+        "state": {
+          "on": "mdi:alert-outline"
+        }
+      }
+    },
+    "number": {
+      "symptoms": {
+        "default": "mdi:emoticon-sick-outline"
+      }
+    },
+    "sensor": {
+      "airing": {
+        "default": "mdi:window-open-variant"
+      },
+      "last_read": {
+        "default": "mdi:cloud-clock-outline"
+      },
+      "level_day_after": {
+        "default": "mdi:grass"
+      },
+      "level_today": {
+        "default": "mdi:grass"
+      },
+      "level_tomorrow": {
+        "default": "mdi:grass"
+      },
+      "source": {
+        "default": "mdi:database-outline"
+      }
+    }
+  }
+}

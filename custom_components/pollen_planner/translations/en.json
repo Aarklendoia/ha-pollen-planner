@@ -1,0 +1,151 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pollen Planner",
+        "description": "The Atmo Data account is optional. Without it, the levels are estimated from Open-Meteo.",
+        "data": {
+          "name": "Name",
+          "location": "Location",
+          "username": "Atmo Data username",
+          "password": "Atmo Data password"
+        }
+      },
+      "alerts": {
+        "title": "Alerts",
+        "data": {
+          "threshold": "Alert from level",
+          "evening_time": "Time of the evening message",
+          "notify_action": "Notify with",
+          "ask_symptoms": "Ask for the day's symptoms"
+        },
+        "data_description": {
+          "threshold": "From 1 (very low) to 6 (extremely high).",
+          "notify_action": "Empty: no message. The symptom buttons need the Companion app (mobile_app_…).",
+          "ask_symptoms": "Only on days when the level is at least 2."
+        }
+      },
+      "reconfigure": {
+        "title": "Location and account",
+        "description": "The Atmo Data account is optional. Without it, the levels are estimated from Open-Meteo. Leaving both the username and the password empty removes the account.",
+        "data": {
+          "location": "Location",
+          "username": "Atmo Data username",
+          "password": "Atmo Data password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Atmo Data account refused",
+        "description": "Meanwhile, the levels come from Open-Meteo.",
+        "data": {
+          "username": "Atmo Data username",
+          "password": "Atmo Data password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Atmo Data refuses this username or password.",
+      "cannot_connect": "The service does not answer. Try again later.",
+      "no_commune": "No French commune there: remove the Atmo Data account or move the location.",
+      "incomplete_account": "Give both the username and the password, or neither."
+    },
+    "abort": {
+      "reconfigure_successful": "Settings saved.",
+      "reauth_successful": "Atmo Data account accepted."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Alerts",
+        "data": {
+          "threshold": "Alert from level",
+          "evening_time": "Time of the evening message",
+          "notify_action": "Notify with",
+          "ask_symptoms": "Ask for the day's symptoms"
+        },
+        "data_description": {
+          "threshold": "From 1 (very low) to 6 (extremely high).",
+          "notify_action": "Empty: no message. The symptom buttons need the Companion app (mobile_app_…).",
+          "ask_symptoms": "Only on days when the level is at least 2."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "risk_tomorrow": {
+        "name": "Risk tomorrow",
+        "state": {
+          "on": "Yes",
+          "off": "No"
+        }
+      }
+    },
+    "number": {
+      "symptoms": {
+        "name": "Symptoms today"
+      }
+    },
+    "sensor": {
+      "level_today": {
+        "name": "Grass today",
+        "state_attributes": {
+          "grains_m3": {
+            "name": "Grains per m³"
+          },
+          "source": {
+            "name": "Source",
+            "state": {
+              "atmo_france": "Atmo France",
+              "open_meteo": "Open-Meteo"
+            }
+          }
+        }
+      },
+      "level_tomorrow": {
+        "name": "Grass tomorrow",
+        "state_attributes": {
+          "grains_m3": {
+            "name": "Grains per m³"
+          },
+          "source": {
+            "name": "Source",
+            "state": {
+              "atmo_france": "Atmo France",
+              "open_meteo": "Open-Meteo"
+            }
+          }
+        }
+      },
+      "level_day_after": {
+        "name": "Grass in two days",
+        "state_attributes": {
+          "grains_m3": {
+            "name": "Grains per m³"
+          },
+          "source": {
+            "name": "Source",
+            "state": {
+              "atmo_france": "Atmo France",
+              "open_meteo": "Open-Meteo"
+            }
+          }
+        }
+      },
+      "airing": {
+        "name": "Best time to air"
+      },
+      "source": {
+        "name": "Source",
+        "state": {
+          "atmo_france": "Atmo France",
+          "open_meteo": "Open-Meteo"
+        }
+      },
+      "last_read": {
+        "name": "Last data"
+      }
+    }
+  }
+}
