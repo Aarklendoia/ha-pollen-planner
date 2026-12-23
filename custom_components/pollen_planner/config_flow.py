@@ -20,6 +20,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import voluptuous as vol
 
 from . import api, const
+from .engine import Pollen
 
 _PASSWORD = selector.TextSelector(
     selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
@@ -41,6 +42,17 @@ def options_schema(hass: HomeAssistant) -> vol.Schema:
     actions = sorted(hass.services.async_services_for_domain("notify"))
     return vol.Schema(
         {
+            vol.Required(const.CONF_POLLENS, default=const.DEFAULT_POLLENS): vol.All(
+                selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=[pollen.value for pollen in Pollen],
+                        multiple=True,
+                        mode=selector.SelectSelectorMode.LIST,
+                        translation_key=const.CONF_POLLENS,
+                    )
+                ),
+                vol.Length(min=1),
+            ),
             vol.Required(const.CONF_THRESHOLD, default=const.DEFAULT_THRESHOLD): vol.All(
                 selector.NumberSelector(
                     selector.NumberSelectorConfig(

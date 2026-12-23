@@ -7,7 +7,7 @@ from typing import Any
 
 import aiohttp
 
-from .engine import DayRisk, parse_atmo, parse_open_meteo
+from .engine import DayRisk, Pollen, parse_atmo, parse_open_meteo
 
 ATMO_URL = "https://admindata.atmo-france.org/api"
 ATMO_POLLEN = f"{ATMO_URL}/v2/data/indices/pollens"
@@ -46,7 +46,7 @@ async def async_login(session: aiohttp.ClientSession, username: str, password: s
 
 async def async_atmo(
     session: aiohttp.ClientSession, username: str, password: str, insee: str, since: date
-) -> dict[date, DayRisk]:
+) -> dict[Pollen, dict[date, DayRisk]]:
     token = await async_login(session, username, password)
     # From the day before: a symptom noted after midnight is for that day. And
     # the API does not say whether these dates are those of the forecast or of
@@ -69,11 +69,12 @@ async def async_atmo(
 
 async def async_open_meteo(
     session: aiohttp.ClientSession, latitude: float, longitude: float, tz: tzinfo
-) -> dict[datetime, float]:
+) -> dict[Pollen, dict[datetime, float]]:
     params = {
         "latitude": str(latitude),
         "longitude": str(longitude),
-        "hourly": "grass_pollen",
+        # All six, whatever is followed: the journal keeps them all.
+        "hourly": ",".join(f"{pollen}_pollen" for pollen in Pollen),
         "domains": "cams_europe",
         "forecast_days": "4",
         "timeformat": "unixtime",

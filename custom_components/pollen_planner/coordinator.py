@@ -16,8 +16,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from . import api
-from .const import CONF_INSEE, DOMAIN
-from .engine import DayRisk, Source, days_from_hours, merge
+from .const import CONF_INSEE, CONF_POLLENS, DEFAULT_POLLENS, DOMAIN
+from .engine import DayRisk, Pollen, Source, combined_hours, days_from_hours, merge, worst
 from .journal import Journal
 
 _LOGGER = logging.getLogger(__name__)
@@ -30,11 +30,16 @@ MAX_AGE = timedelta(hours=36)
 
 @dataclass
 class PollenData:
-    atmo: dict[date, DayRisk] = field(default_factory=dict)
-    hours: dict[datetime, float] = field(default_factory=dict)
+    # As the sources gave them, for all six pollens.
+    atmo: dict[Pollen, dict[date, DayRisk]] = field(default_factory=dict)
+    hours: dict[Pollen, dict[datetime, float]] = field(default_factory=dict)
     # When each source last gave something.
     read: dict[Source, datetime] = field(default_factory=dict)
+    # Each pollen by day, Atmo France first: the journal keeps them all.
+    by_pollen: dict[Pollen, dict[date, DayRisk]] = field(default_factory=dict)
+    # The worst of the pollens followed, by day; and by hour, in grains of grass.
     days: dict[date, DayRisk] = field(default_factory=dict)
+    index: dict[datetime, float] = field(default_factory=dict)
 
 
 type PollenConfigEntry = ConfigEntry[PollenCoordinator]
@@ -62,6 +67,20 @@ class PollenCoordinator(DataUpdateCoordinator[PollenData]):
         self.config_entry.async_on_unload(
             async_track_time_change(self.hass, _new_day, hour=0, minute=0, second=0)
         )
+
+    @property
+    def pollens(self) -> list[Pollen]:
+        """The pollens followed, in the order of Pollen."""
+        chosen = self.config_entry.options.get(CONF_POLLENS, DEFAULT_POLLENS)
+        return [pollen for pollen in Pollen if pollen.value in chosen] or [Pollen.GRASS]
+
+    def day_pollens(self, day: date) -> dict[Pollen, DayRisk]:
+        """Every pollen known on that day, followed or not."""
+        return {
+            pollen: risk
+            for pollen, days in self.data.by_pollen.items()
+            if (risk := days.get(day)) is not None
+        }
 
     def risk(self, ahead: int = 0) -> DayRisk | None:
         """The pollen `ahead` days from today; None when it is not known."""
@@ -100,7 +119,7 @@ class PollenCoordinator(DataUpdateCoordinator[PollenData]):
             ),
         )
         answers.append(found_hours)
-        if found_hours:
+        if found_hours and any(found_hours.values()):
             hours, read[Source.OPEN_METEO] = found_hours, now
 
         if settings.get(CONF_USERNAME) and settings.get(CONF_INSEE):
@@ -115,18 +134,22 @@ class PollenCoordinator(DataUpdateCoordinator[PollenData]):
                 ),
             )
             answers.append(found_days)
-            if found_days:
+            if found_days and any(found_days.values()):
                 atmo, read[Source.ATMO] = found_days, now
 
         if not self._fresh(read, Source.OPEN_METEO, now):
             hours = {}
         if not self._fresh(read, Source.ATMO, now):
             atmo = {}
-        days = merge(atmo, days_from_hours(hours))
+        by_pollen = {
+            pollen: merge(atmo.get(pollen, {}), days_from_hours(hours.get(pollen, {}), pollen))
+            for pollen in Pollen
+        }
+        days = worst(by_pollen, self.pollens)
         # An empty answer is not a failure: out of season, there may be nothing to say.
         if not days and all(answer is None for answer in answers):
             raise UpdateFailed("No pollen source answers")
-        return PollenData(atmo, hours, read, days)
+        return PollenData(atmo, hours, read, by_pollen, days, combined_hours(hours, self.pollens))
 
     @staticmethod
     def _fresh(read: dict[Source, datetime], source: Source, now: datetime) -> bool:

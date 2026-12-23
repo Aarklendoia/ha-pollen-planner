@@ -14,12 +14,14 @@
       "alerts": {
         "title": "Alertes",
         "data": {
+          "pollens": "Pollens suivis",
           "threshold": "Alerter à partir du niveau",
           "evening_time": "Heure du message du soir",
           "notify_action": "Notifier avec",
           "ask_symptoms": "Demander les symptômes du jour"
         },
         "data_description": {
+          "pollens": "Le niveau d'un jour est le plus haut d'entre eux. Le journal garde les six de toute façon.",
           "threshold": "De 1 (très faible) à 6 (extrêmement élevé).",
           "notify_action": "Vide : aucun message. Les boutons de symptômes demandent l'application Companion (mobile_app_…).",
           "ask_symptoms": "Seulement les jours où le niveau atteint au moins 2."
@@ -59,12 +61,14 @@
       "init": {
         "title": "Alertes",
         "data": {
+          "pollens": "Pollens suivis",
           "threshold": "Alerter à partir du niveau",
           "evening_time": "Heure du message du soir",
           "notify_action": "Notifier avec",
           "ask_symptoms": "Demander les symptômes du jour"
         },
         "data_description": {
+          "pollens": "Le niveau d'un jour est le plus haut d'entre eux. Le journal garde les six de toute façon.",
           "threshold": "De 1 (très faible) à 6 (extrêmement élevé).",
           "notify_action": "Vide : aucun message. Les boutons de symptômes demandent l'application Companion (mobile_app_…).",
           "ask_symptoms": "Seulement les jours où le niveau atteint au moins 2."
@@ -89,7 +93,7 @@
     },
     "sensor": {
       "level_today": {
-        "name": "Graminées aujourd'hui",
+        "name": "Niveau aujourd'hui",
         "state_attributes": {
           "grains_m3": {
             "name": "Grains par m³"
@@ -100,11 +104,40 @@
               "atmo_france": "Atmo France",
               "open_meteo": "Open-Meteo"
             }
+          },
+          "pollen": {
+            "name": "Pollen",
+            "state": {
+              "grass": "Graminées",
+              "birch": "Bouleau",
+              "alder": "Aulne",
+              "olive": "Olivier",
+              "ragweed": "Ambroisie",
+              "mugwort": "Armoise"
+            }
+          },
+          "level_grass": {
+            "name": "Graminées"
+          },
+          "level_birch": {
+            "name": "Bouleau"
+          },
+          "level_alder": {
+            "name": "Aulne"
+          },
+          "level_olive": {
+            "name": "Olivier"
+          },
+          "level_ragweed": {
+            "name": "Ambroisie"
+          },
+          "level_mugwort": {
+            "name": "Armoise"
           }
         }
       },
       "level_tomorrow": {
-        "name": "Graminées demain",
+        "name": "Niveau demain",
         "state_attributes": {
           "grains_m3": {
             "name": "Grains par m³"
@@ -115,11 +148,40 @@
               "atmo_france": "Atmo France",
               "open_meteo": "Open-Meteo"
             }
+          },
+          "pollen": {
+            "name": "Pollen",
+            "state": {
+              "grass": "Graminées",
+              "birch": "Bouleau",
+              "alder": "Aulne",
+              "olive": "Olivier",
+              "ragweed": "Ambroisie",
+              "mugwort": "Armoise"
+            }
+          },
+          "level_grass": {
+            "name": "Graminées"
+          },
+          "level_birch": {
+            "name": "Bouleau"
+          },
+          "level_alder": {
+            "name": "Aulne"
+          },
+          "level_olive": {
+            "name": "Olivier"
+          },
+          "level_ragweed": {
+            "name": "Ambroisie"
+          },
+          "level_mugwort": {
+            "name": "Armoise"
           }
         }
       },
       "level_day_after": {
-        "name": "Graminées après-demain",
+        "name": "Niveau après-demain",
         "state_attributes": {
           "grains_m3": {
             "name": "Grains par m³"
@@ -130,6 +192,35 @@
               "atmo_france": "Atmo France",
               "open_meteo": "Open-Meteo"
             }
+          },
+          "pollen": {
+            "name": "Pollen",
+            "state": {
+              "grass": "Graminées",
+              "birch": "Bouleau",
+              "alder": "Aulne",
+              "olive": "Olivier",
+              "ragweed": "Ambroisie",
+              "mugwort": "Armoise"
+            }
+          },
+          "level_grass": {
+            "name": "Graminées"
+          },
+          "level_birch": {
+            "name": "Bouleau"
+          },
+          "level_alder": {
+            "name": "Aulne"
+          },
+          "level_olive": {
+            "name": "Olivier"
+          },
+          "level_ragweed": {
+            "name": "Ambroisie"
+          },
+          "level_mugwort": {
+            "name": "Armoise"
           }
         }
       },
@@ -145,6 +236,18 @@
       },
       "last_read": {
         "name": "Dernières données"
+      }
+    }
+  },
+  "selector": {
+    "pollens": {
+      "options": {
+        "grass": "Graminées",
+        "birch": "Bouleau",
+        "alder": "Aulne",
+        "olive": "Olivier",
+        "ragweed": "Ambroisie",
+        "mugwort": "Armoise"
       }
     }
   }

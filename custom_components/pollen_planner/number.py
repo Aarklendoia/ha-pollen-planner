@@ -41,6 +41,7 @@ class Symptoms(PollenEntity, NumberEntity):
         return self.coordinator.journal.score(dt_util.now().date())
 
     async def async_set_native_value(self, value: float) -> None:
+        today = dt_util.now().date()
         await self.coordinator.journal.async_note(
-            dt_util.now().date(), int(value), self.coordinator.risk()
+            today, int(value), self.coordinator.risk(), self.coordinator.day_pollens(today)
         )

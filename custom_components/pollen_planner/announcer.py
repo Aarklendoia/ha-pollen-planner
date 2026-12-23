@@ -28,16 +28,36 @@ TEXTS: dict[str, dict[str, Any]] = {
     "en": {
         "levels": ("very low", "low", "moderate", "high", "very high", "extremely high"),
         "title": "Grass pollen",
+        "title_many": "Pollen",
         "tomorrow": "Tomorrow: {level} risk ({value}/6).",
         "today": "The risk is now {level} today ({value}/6).",
+        "by": "{text} Mostly {pollen}.",
+        "pollens": {
+            "grass": "grass",
+            "birch": "birch",
+            "alder": "alder",
+            "olive": "olive",
+            "ragweed": "ragweed",
+            "mugwort": "mugwort",
+        },
         "ask": "How were your symptoms today?",
         "scores": ("0 – none", "1", "2", "3", "4", "5 – severe"),
     },
     "fr": {
         "levels": ("très faible", "faible", "modéré", "élevé", "très élevé", "extrêmement élevé"),
         "title": "Pollens de graminées",
+        "title_many": "Pollens",
         "tomorrow": "Demain : risque {level} ({value}/6).",
         "today": "Le risque est maintenant {level} aujourd'hui ({value}/6).",
+        "by": "{text} Surtout : {pollen}.",
+        "pollens": {
+            "grass": "graminées",
+            "birch": "bouleau",
+            "alder": "aulne",
+            "olive": "olivier",
+            "ragweed": "ambroisie",
+            "mugwort": "armoise",
+        },
         "ask": "Tes symptômes aujourd'hui ?",
         "scores": ("0 – aucun", "1", "2", "3", "4", "5 – sévères"),
     },
@@ -72,13 +92,21 @@ class Announcer:
         ):
             self._entry.async_on_unload(unsubscribe)
 
+    @property
+    def _several(self) -> bool:
+        return len(self._coordinator.pollens) > 1
+
     def _say(self, key: str, risk: DayRisk) -> str:
         level = self._texts["levels"][risk.level - 1]
-        return self._texts[key].format(level=level, value=risk.level)
+        text = self._texts[key].format(level=level, value=risk.level)
+        if not self._several:
+            return text
+        return self._texts["by"].format(text=text, pollen=self._texts["pollens"][risk.pollen])
 
     async def _async_send(self, message: str, tag: str, asked: date | None = None) -> bool:
         assert self._notify
-        call: dict[str, Any] = {"title": self._texts["title"], "message": message}
+        title = self._texts["title_many" if self._several else "title"]
+        call: dict[str, Any] = {"title": title, "message": message}
         # Only the Companion app knows these.
         if self._notify.startswith("mobile_app_"):
             call["data"] = {"tag": f"{const.DOMAIN}_{self._entry.entry_id}_{tag}"}
@@ -142,5 +170,7 @@ class Announcer:
         except ValueError:
             return
         if 0 <= score <= const.MAX_SYMPTOMS:
-            await self._journal.async_note(day, score, self._coordinator.data.days.get(day))
+            await self._journal.async_note(
+                day, score, self._coordinator.data.days.get(day), self._coordinator.day_pollens(day)
+            )
             self._coordinator.async_update_listeners()

@@ -57,7 +57,8 @@ def main() -> None:
     parser.add_argument("--since", type=date.fromisoformat, default=date.today())
     parser.add_argument("--raw", action="store_true", help="show the first Atmo feature as it is")
     args = parser.parse_args()
-    meteo = atmo = {}
+    meteo: dict = {}
+    atmo: dict = {}
 
     try:
         payload = ask(
@@ -66,7 +67,7 @@ def main() -> None:
                 {
                     "latitude": args.latitude,
                     "longitude": args.longitude,
-                    "hourly": "grass_pollen",
+                    "hourly": ",".join(f"{pollen}_pollen" for pollen in engine.Pollen),
                     "domains": "cams_europe",
                     "timeformat": "unixtime",
                     "timezone": "Europe/Paris",
@@ -75,12 +76,15 @@ def main() -> None:
                 }
             )
         )
-        values = payload["hourly"]["grass_pollen"]
-        print(
-            f"Open-Meteo: {len(values)} hours, {values.count(None)} empty, {values.count(0)} at 0"
-        )
-        meteo = engine.days_from_hours(engine.parse_open_meteo(payload, ZoneInfo("Europe/Paris")))
-        report("Open-Meteo", meteo)
+        hours = engine.parse_open_meteo(payload, ZoneInfo("Europe/Paris"))
+        for pollen in engine.Pollen:
+            values = payload["hourly"].get(f"{pollen}_pollen") or []
+            print(
+                f"Open-Meteo, {pollen}: {len(values)} hours, {values.count(None)} empty,"
+                f" {values.count(0)} at 0"
+            )
+            meteo[pollen] = engine.days_from_hours(hours.get(pollen, {}), pollen)
+            report(f"Open-Meteo, {pollen}", meteo[pollen])
     except (URLError, KeyError, ValueError) as err:
         print("Open-Meteo:", err)
 
@@ -99,14 +103,17 @@ def main() -> None:
             if args.raw and payload.get("features"):
                 print(json.dumps(payload["features"][0], indent=2, ensure_ascii=False))
             atmo = engine.parse_atmo(payload)
-            report("Atmo France", atmo)
+            for pollen, days in atmo.items():
+                report(f"Atmo France, {pollen}", days)
         except (URLError, KeyError, ValueError) as err:
             print("Atmo France:", err)
 
-    if both := sorted(atmo.keys() & meteo.keys()):
-        gaps = [meteo[day].level - atmo[day].level for day in both]
-        print(f"\n== {len(both)} days in common; Open-Meteo minus Atmo, in levels:")
-        print("  ", dict(sorted(Counter(gaps).items())))
+    for pollen in engine.Pollen:
+        by_atmo, by_meteo = atmo.get(pollen, {}), meteo.get(pollen, {})
+        if both := sorted(by_atmo.keys() & by_meteo.keys()):
+            gaps = [by_meteo[day].level - by_atmo[day].level for day in both]
+            print(f"\n== {pollen}: {len(both)} days in common; Open-Meteo minus Atmo, in levels:")
+            print("  ", dict(sorted(Counter(gaps).items())))
 
 
 if __name__ == "__main__":

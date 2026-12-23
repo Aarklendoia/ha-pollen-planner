@@ -52,6 +52,7 @@ def snapshot(hass: HomeAssistant, entry: PollenConfigEntry) -> dict[str, Any]:
         return {"entry_id": entry.entry_id, "loaded": False}
     now = dt_util.now()
     today, data = now.date(), coordinator.data
+    pollens = coordinator.pollens
     days = []
     for ahead in range(DAYS):
         day = today + timedelta(days=ahead)
@@ -62,15 +63,21 @@ def snapshot(hass: HomeAssistant, entry: PollenConfigEntry) -> dict[str, Any]:
                 "level": risk.level if risk else None,
                 "grains": risk.grains if risk else None,
                 "source": risk.source.value if risk else None,
+                "pollen": risk.pollen.value if risk else None,
+                "levels": {
+                    pollen.value: found.level if (found := known.get(pollen)) else None
+                    for pollen in pollens
+                    for known in [coordinator.day_pollens(day)]
+                },
             }
         )
     last = today + timedelta(days=1)
     hours = [
         [hour.isoformat(), grains]
-        for hour, grains in sorted(data.hours.items())
+        for hour, grains in sorted(data.index.items())
         if today <= dt_util.as_local(hour).date() <= last
     ]
-    airing = best_airing(data.hours, now)
+    airing = best_airing(data.index, now)
     journal = coordinator.journal
     return {
         "entry_id": entry.entry_id,
@@ -78,6 +85,7 @@ def snapshot(hass: HomeAssistant, entry: PollenConfigEntry) -> dict[str, Any]:
         "title": entry.title,
         "commune": entry.data.get(CONF_COMMUNE),
         "threshold": int(entry.options.get(CONF_THRESHOLD, DEFAULT_THRESHOLD)),
+        "pollens": [pollen.value for pollen in pollens],
         "max_symptoms": MAX_SYMPTOMS,
         "days": days,
         "hours": hours,
