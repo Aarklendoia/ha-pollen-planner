@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/Aarklendoia/ha-pollen-planner/compare/v0.1.0...v0.2.0) (2026-12-23)
+
+
+### Features
+
+* a WebSocket subscription for the card ([#4](https://github.com/Aarklendoia/ha-pollen-planner/issues/4)) ([aeeea04](https://github.com/Aarklendoia/ha-pollen-planner/commit/aeeea048d29bb7d33200bf77180202b9e0cef126))
+
 ## 0.1.0 (2026-12-23)
 
 
