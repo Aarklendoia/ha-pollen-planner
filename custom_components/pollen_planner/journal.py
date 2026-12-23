@@ -5,7 +5,7 @@ It stays in Home Assistant's own storage (.storage), and is never sent anywhere.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import date, timedelta
 from typing import Any
 
@@ -13,7 +13,7 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
-from .engine import DayRisk
+from .engine import DayRisk, Pollen
 
 STORAGE_VERSION = 1
 
@@ -48,13 +48,25 @@ class Journal:
     def score(self, day: date) -> int | None:
         return self.symptoms.get(day.isoformat(), {}).get("score")
 
-    async def async_note(self, day: date, score: int, risk: DayRisk | None) -> None:
-        """Note the symptoms beside the pollen of that day: the learning needs both."""
+    async def async_note(
+        self,
+        day: date,
+        score: int,
+        risk: DayRisk | None,
+        pollens: Mapping[Pollen, DayRisk] | None = None,
+    ) -> None:
+        """Note the symptoms beside the pollen of that day: the learning needs both.
+
+        `risk` is the worst of the pollens followed; `pollens`, every pollen known that day,
+        followed or not, to find out later which one matters.
+        """
         self.symptoms[day.isoformat()] = {
             "score": score,
             "level": risk.level if risk else None,
             "grains": risk.grains if risk else None,
             "source": risk.source.value if risk else None,
+            "pollen": risk.pollen.value if risk else None,
+            "pollens": {pollen.value: found.level for pollen, found in (pollens or {}).items()},
         }
         await self._async_save()
         for listener in list(self._listeners):

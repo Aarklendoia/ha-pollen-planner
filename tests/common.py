@@ -16,28 +16,42 @@ PLACE = {"latitude": 47.47, "longitude": -0.55}
 ACCOUNT = {"username": "someone", "password": "secret", "insee": "49007", "commune": "Angers"}
 
 
-def feature(ahead: int, level: int, published: str = "2026-06-10", grains: float = 60.0) -> dict:
+def feature(
+    ahead: int,
+    level: int,
+    published: str = "2026-06-10",
+    grains: float = 60.0,
+    others: dict[str, int] | None = None,
+) -> dict:
+    """A day of Atmo Data: grass, and other pollens by their Atmo key (boul, ambr…)."""
     day = TODAY + timedelta(days=ahead)
-    return {
-        "properties": {
-            "date_ech": f"{day}T00:00:00Z",
-            "date_dif": f"{published}T10:00:00Z",
-            "code_gram": level,
-            "conc_gram": grains,
-        }
+    properties = {
+        "date_ech": f"{day}T00:00:00Z",
+        "date_dif": f"{published}T10:00:00Z",
+        "code_gram": level,
+        "conc_gram": grains,
     }
+    for key, other in (others or {}).items():
+        properties |= {f"code_{key}": other, f"conc_{key}": float(other * 20)}
+    return {"properties": properties}
 
 
 def atmo(*levels: int) -> dict:
     return {"features": [feature(ahead, level) for ahead, level in enumerate(levels)]}
 
 
-def meteo(*daily: float | None) -> dict:
-    """Four days of hours; the pollen of a day is flat, but halved at 7 in the morning."""
+def meteo(*daily: float | None, **others: float) -> dict:
+    """Four days of hours; the pollen of a day is flat, but halved at 7 in the morning.
+
+    `others` gives other pollens a flat value all along, as birch=150.
+    """
     times, values = [], []
     for ahead, grains in enumerate(daily):
         start = datetime.combine(TODAY + timedelta(days=ahead), datetime.min.time(), PARIS)
         for hour in range(24):
             times.append(int(start.replace(hour=hour).timestamp()))
             values.append(grains / 2 if grains and hour == 7 else grains)
-    return {"hourly": {"time": times, "grass_pollen": values}}
+    hourly = {"time": times, "grass_pollen": values}
+    for pollen, grains in others.items():
+        hourly[f"{pollen}_pollen"] = [grains] * len(times)
+    return {"hourly": hourly}

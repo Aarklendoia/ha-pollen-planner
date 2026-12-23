@@ -1,8 +1,8 @@
-"""Sensors: the grass pollen level of three days, when to air, and where it all comes from."""
+"""Sensors: the pollen level of three days, when to air, and where it all comes from."""
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
@@ -51,7 +51,18 @@ class LevelSensor(PollenEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         risk = self.coordinator.risk(self._ahead)
-        return {"grains_m3": risk.grains, "source": risk.source.value} if risk else {}
+        if risk is None:
+            return {}
+        attributes: dict[str, Any] = {"grains_m3": risk.grains, "source": risk.source.value}
+        pollens = self.coordinator.pollens
+        # With several pollens followed: the one that sets the level, and each one's level.
+        if len(pollens) > 1:
+            day = dt_util.now().date() + timedelta(days=self._ahead)
+            attributes["pollen"] = risk.pollen.value
+            for pollen in pollens:
+                found = self.coordinator.data.by_pollen.get(pollen, {}).get(day)
+                attributes[f"level_{pollen}"] = found.level if found else None
+        return attributes
 
 
 class AiringSensor(PollenEntity, SensorEntity):
@@ -59,7 +70,7 @@ class AiringSensor(PollenEntity, SensorEntity):
 
     @property
     def native_value(self) -> datetime | None:
-        return best_airing(self.coordinator.data.hours, dt_util.now())
+        return best_airing(self.coordinator.data.index, dt_util.now())
 
 
 class SourceSensor(PollenEntity, SensorEntity):

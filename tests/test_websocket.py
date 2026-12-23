@@ -60,7 +60,15 @@ async def test_symptoms_sent_at_once(hass: HomeAssistant, june, services, hass_w
     shown = await next_snapshot(client)
     assert shown["symptoms_today"] == 3
     assert shown["journal"] == [
-        {"date": "2026-06-10", "score": 3, "level": 2, "grains": 60.0, "source": "atmo_france"}
+        {
+            "date": "2026-06-10",
+            "score": 3,
+            "level": 2,
+            "grains": 60.0,
+            "source": "atmo_france",
+            "pollen": "grass",
+            "pollens": {"grass": 2},
+        }
     ]
     assert hass.states.get(SYMPTOMS).state == "3"
 

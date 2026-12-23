@@ -6,14 +6,17 @@ import pytest
 
 from custom_components.pollen_planner.engine import (
     DayRisk,
+    Pollen,
     Source,
     best_airing,
+    combined_hours,
     days_from_hours,
     level_from_grains,
     merge,
     parse_atmo,
     parse_open_meteo,
     should_alert,
+    worst,
 )
 from tests.common import NOW, PARIS, TODAY, atmo, feature, meteo
 
@@ -28,7 +31,7 @@ def test_level_from_grains(grains: float, level: int) -> None:
 
 
 def test_atmo_level_0_is_no_data() -> None:
-    assert list(parse_atmo(atmo(0, 4))) == [TOMORROW]
+    assert list(parse_atmo(atmo(0, 4))[Pollen.GRASS]) == [TOMORROW]
 
 
 @pytest.mark.parametrize("newest_first", [True, False])
@@ -36,23 +39,23 @@ def test_atmo_last_publication_wins(newest_first: bool) -> None:
     features = [feature(0, 5, "2026-06-10"), feature(0, 2, "2026-06-09")]
     if not newest_first:
         features.reverse()
-    assert parse_atmo({"features": features})[TODAY].level == 5
+    assert parse_atmo({"features": features})[Pollen.GRASS][TODAY].level == 5
 
 
 def test_atmo_leaves_out_what_it_cannot_read() -> None:
     broken = [None, {}, {"properties": {"date_ech": "x", "code_gram": 3}}, feature(0, 9)]
-    assert parse_atmo({"features": broken}) == {}
+    assert not any(parse_atmo({"features": broken}).values())
     with pytest.raises(ValueError):
         parse_atmo({"message": "quota"})
 
 
 def test_open_meteo_no_data_is_not_zero() -> None:
-    days = days_from_hours(parse_open_meteo(meteo(0, None), PARIS))
+    days = days_from_hours(parse_open_meteo(meteo(0, None), PARIS)[Pollen.GRASS])
     assert days == {TODAY: DayRisk(1, 0.0, Source.OPEN_METEO)}
 
 
 def test_open_meteo_day_too_short() -> None:
-    hours = parse_open_meteo(meteo(60), PARIS)
+    hours = parse_open_meteo(meteo(60), PARIS)[Pollen.GRASS]
     assert days_from_hours(dict(list(hours.items())[:17])) == {}
     assert days_from_hours(dict(list(hours.items())[:18]))[TODAY].level == 4
 
@@ -63,7 +66,7 @@ def test_atmo_comes_first() -> None:
 
 
 def test_best_airing() -> None:
-    hours = parse_open_meteo(meteo(60, 60), PARIS)
+    hours = parse_open_meteo(meteo(60, 60), PARIS)[Pollen.GRASS]
     assert best_airing(hours, NOW) == (NOW + timedelta(days=1)).replace(hour=7)
     # All the same: the earliest, by day only.
     flat = dict.fromkeys(hours, 1.0)
@@ -82,3 +85,28 @@ def test_should_alert(level: int, announced: int | None, alert: bool) -> None:
 
 def test_no_alert_without_data() -> None:
     assert not should_alert(None, 1, None)
+
+
+def test_atmo_reads_every_pollen() -> None:
+    found = parse_atmo({"features": [feature(0, 2, others={"boul": 5, "ambr": 0})]})
+    assert found[Pollen.GRASS][TODAY].level == 2
+    assert found[Pollen.BIRCH][TODAY] == DayRisk(5, 100.0, Source.ATMO, Pollen.BIRCH)
+    # Level 0: unavailable.
+    assert found[Pollen.RAGWEED] == {}
+
+
+def test_worst_of_the_pollens_followed() -> None:
+    grass = {TODAY: DayRisk(2, 20, Source.ATMO), TOMORROW: DayRisk(4, 60, Source.ATMO)}
+    birch = {TODAY: DayRisk(5, 300, Source.ATMO, Pollen.BIRCH)}
+    by_pollen = {Pollen.GRASS: grass, Pollen.BIRCH: birch}
+    assert worst(by_pollen, [Pollen.GRASS]) == grass
+    both = worst(by_pollen, [Pollen.GRASS, Pollen.BIRCH])
+    assert (both[TODAY].pollen, both[TOMORROW].pollen) == (Pollen.BIRCH, Pollen.GRASS)
+
+
+def test_hours_in_grains_of_grass() -> None:
+    hours = parse_open_meteo(meteo(10, birch=200), PARIS)
+    # Birch turns high at 100 grains, grass at 50: 200 of birch weigh as 100 of grass.
+    assert set(combined_hours(hours, [Pollen.GRASS, Pollen.BIRCH]).values()) == {100.0}
+    assert max(combined_hours(hours, [Pollen.GRASS]).values()) == 10
+    assert level_from_grains(200, Pollen.BIRCH) == 5

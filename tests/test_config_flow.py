@@ -11,6 +11,7 @@ from tests.common import ACCOUNT, PLACE, atmo, meteo
 COMMUNE = [{"code": "49007", "nom": "Angers"}]
 LOGIN = {"username": "someone", "password": "secret"}
 OPTIONS = {
+    "pollens": ["grass"],
     "threshold": 3,
     "evening_time": "21:00:00",
     "notify_action": "mobile_app_phone",

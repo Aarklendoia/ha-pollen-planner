@@ -14,7 +14,7 @@ from pytest_homeassistant_custom_component.common import (
 from custom_components.pollen_planner.const import DOMAIN
 from tests.common import ACCOUNT, NOW, PLACE, TODAY, atmo, feature, meteo
 
-TODAY_LEVEL, TOMORROW_LEVEL = "sensor.pollens_grass_today", "sensor.pollens_grass_tomorrow"
+TODAY_LEVEL, TOMORROW_LEVEL = "sensor.pollens_level_today", "sensor.pollens_level_tomorrow"
 RISK, SYMPTOMS = "binary_sensor.pollens_risk_tomorrow", "number.pollens_symptoms_today"
 PHONE = {"notify_action": "mobile_app_phone", "threshold": 4, "evening_time": "20:00:00"}
 
@@ -46,10 +46,30 @@ async def test_atmo_first_then_open_meteo(hass: HomeAssistant, june, services) -
     services(atmo=atmo(2, 4), meteo=meteo(0, 0, 120, 0))
     await start(hass)
     assert [state(hass, e) for e in (TODAY_LEVEL, TOMORROW_LEVEL)] == ["2", "4"]
-    day_after = hass.states.get("sensor.pollens_grass_in_two_days")
+    day_after = hass.states.get("sensor.pollens_level_in_two_days")
     assert (day_after.state, day_after.attributes["source"]) == ("5", "open_meteo")
     assert state(hass, RISK) == "on"
     assert state(hass, "sensor.pollens_source") == "atmo_france"
+
+
+async def test_several_pollens(hass: HomeAssistant, june, services, hass_ws_client) -> None:
+    today = feature(0, 2, others={"boul": 5})
+    services(atmo={"features": [today, feature(1, 3)]}, meteo=meteo(0, 0))
+    calls = async_mock_service(hass, "notify", "mobile_app_phone")
+    await start(hass, options=PHONE | {"pollens": ["grass", "birch"], "threshold": 3})
+    level = hass.states.get(TODAY_LEVEL)
+    assert level.state == "5"
+    assert (level.attributes["pollen"], level.attributes["level_grass"]) == ("birch", 2)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": f"{DOMAIN}/subscribe"})
+    await client.receive_json()
+    shown = (await client.receive_json())["event"]
+    assert shown["pollens"] == ["grass", "birch"]
+    assert shown["days"][0]["levels"] == {"grass": 2, "birch": 5}
+    await at(hass, june, NOW.replace(hour=20))
+    [call] = calls
+    assert call.data["title"] == "Pollen"
+    assert "Tomorrow: moderate risk (3/6). Mostly grass." in call.data["message"]
 
 
 async def test_atmo_asked_from_yesterday(
@@ -139,7 +159,14 @@ async def test_evening_message_and_answer(
     await hass.async_block_till_done()
     stored = hass_storage[f"{DOMAIN}.{entry.entry_id}"]["data"]
     assert stored["symptoms"] == {
-        "2026-06-10": {"score": 3, "level": 2, "grains": 60.0, "source": "atmo_france"}
+        "2026-06-10": {
+            "score": 3,
+            "level": 2,
+            "grains": 60.0,
+            "source": "atmo_france",
+            "pollen": "grass",
+            "pollens": {"grass": 2},
+        }
     }
     assert state(hass, SYMPTOMS) == "unknown"
 

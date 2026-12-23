@@ -1,8 +1,12 @@
 # Pollen Planner
 
-Une intégration Home Assistant pour les **pollens de graminées** : elle prévoit
-le risque de demain, prévient à temps, propose une heure pour aérer, et note les
-symptômes pour apprendre, plus tard, votre propre seuil.
+Une intégration Home Assistant pour les **pollens** : elle prévoit le risque de
+demain, prévient à temps, propose une heure pour aérer, et note les symptômes pour
+apprendre, plus tard, votre propre seuil.
+
+Elle suit les pollens que vous choisissez parmi les six de l'indice d'Atmo France :
+graminées (par défaut), bouleau, aulne, olivier, ambroisie et armoise. Le niveau
+d'un jour est le plus haut d'entre eux.
 
 > **Elle ne pilote rien.** Elle donne des capteurs et des messages ; à vos
 > automatisations de décaler la tondeuse ou de lancer l'aspirateur.
@@ -19,8 +23,8 @@ symptômes pour apprendre, plus tard, votre propre seuil.
 | [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api) (Copernicus CAMS) | L'heure pour aérer, et les jours qu'Atmo ne donne pas | Aucun |
 
 Sans compte Atmo Data, tout vient d'Open-Meteo. Le niveau est alors **estimé** à
-partir des grains/m³ : seul le seuil du niveau 4 (50 grains/m³) vient d'Atmo
-France, les autres sont provisoires.
+partir des grains/m³ : seul le seuil du niveau 4 des graminées (50 grains/m³) vient
+d'Atmo France, les autres sont provisoires.
 
 Un capteur **inconnu** veut dire « pas de données », jamais « pas de pollen ».
 
@@ -37,9 +41,9 @@ Le compte Atmo Data peut être ajouté après coup : ⋮ → *Reconfigurer*.
 
 | Entité | Valeur |
 |---|---|
-| Graminées aujourd'hui, demain, après-demain | niveau de 1 à 6, avec les grains/m³ et la source en attributs |
+| Niveau aujourd'hui, demain, après-demain | de 1 à 6, le plus haut des pollens suivis, avec les grains/m³ et la source en attributs ; avec plusieurs pollens, aussi celui qui fixe le niveau (`pollen`) et le niveau de chacun (`level_grass`, `level_birch`…) |
 | Risque demain | oui si le niveau de demain atteint votre seuil |
-| Meilleure heure pour aérer | l'heure la moins chargée des prochaines 24 h, entre 7 h et 22 h |
+| Meilleure heure pour aérer | l'heure la moins chargée des prochaines 24 h, entre 7 h et 22 h, tous pollens suivis confondus |
 | Symptômes du jour | de 0 à 5, à noter ; inconnu tant que rien n'est noté |
 | Source, Dernières données | diagnostic |
 
@@ -72,7 +76,8 @@ usage non commercial.
 
 ## English
 
-Pollen Planner forecasts the **grass pollen** risk from Atmo France (France, free
+Pollen Planner forecasts the risk of the pollens you choose among Atmo France's six
+(grass by default, birch, alder, olive, ragweed, mugwort) from Atmo France (France, free
 account) and Open-Meteo/CAMS (Europe, no account). It warns you the evening before,
 and again only if the day gets worse, suggests the best hour to air, and keeps a
 local journal of your symptoms (0 to 5). It controls nothing. A
