@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/Aarklendoia/ha-pollen-planner/compare/v0.2.0...v0.3.0) (2026-12-23)
+
+
+### Features
+
+* follow the pollens you choose among Atmo France's six ([#6](https://github.com/Aarklendoia/ha-pollen-planner/issues/6)) ([ded9566](https://github.com/Aarklendoia/ha-pollen-planner/commit/ded956628dedab8461519f4b770658570fdbaf18))
+
 ## [0.2.0](https://github.com/Aarklendoia/ha-pollen-planner/compare/v0.1.0...v0.2.0) (2026-12-23)
 
 
