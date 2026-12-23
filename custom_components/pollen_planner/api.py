@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, tzinfo
-import json
+from datetime import date, datetime, timedelta, tzinfo
 from typing import Any
 
 import aiohttp
@@ -11,7 +10,9 @@ import aiohttp
 from .engine import DayRisk, parse_atmo, parse_open_meteo
 
 ATMO_URL = "https://admindata.atmo-france.org/api"
-ATMO_POLLEN = 122
+ATMO_POLLEN = f"{ATMO_URL}/v2/data/indices/pollens"
+# Atmo Data forecasts up to two days ahead.
+ATMO_AHEAD = timedelta(days=2)
 OPEN_METEO_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 COMMUNES_URL = "https://geo.api.gouv.fr/communes"
 TIMEOUT = aiohttp.ClientTimeout(total=60)
@@ -47,15 +48,19 @@ async def async_atmo(
     session: aiohttp.ClientSession, username: str, password: str, insee: str, since: date
 ) -> dict[date, DayRisk]:
     token = await async_login(session, username, password)
-    query = json.dumps(
-        {
-            "code_zone": {"operator": "=", "value": insee},
-            "date_ech": {"operator": ">=", "value": since.isoformat()},
-        },
-        separators=(",", ":"),
-    )
+    # From the day before: a symptom noted after midnight is for that day. And
+    # the API does not say whether these dates are those of the forecast or of
+    # its publication: from the day before, both give every day from `since`.
+    params = {
+        "format": "geojson",
+        "code_zone": insee,
+        "date_historique": (since - timedelta(days=1)).isoformat(),
+        "date": (since + ATMO_AHEAD).isoformat(),
+        "with_geom": "false",
+    }
     async with session.get(
-        f"{ATMO_URL}/data/{ATMO_POLLEN}/{query}?withGeom=false",
+        ATMO_POLLEN,
+        params=params,
         headers={"Authorization": f"Bearer {token}"},
         timeout=TIMEOUT,
     ) as response:
