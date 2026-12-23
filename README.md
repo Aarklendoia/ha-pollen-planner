@@ -71,4 +71,4 @@ and again only if the day gets worse, suggests the best hour to air, and keeps a
 local journal of your symptoms (0 to 5). It controls nothing. Without an Atmo Data
 account the levels are estimated from provisional thresholds.
 
-[Développement](docs/development.md) · [Feuille de route](docs/roadmap.md) · Licence MIT
+[Développement](docs/development.md) · [WebSocket](docs/websocket.md) · [Feuille de route](docs/roadmap.md) · Licence MIT

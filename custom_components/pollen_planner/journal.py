@@ -5,10 +5,11 @@ It stays in Home Assistant's own storage (.storage), and is never sent anywhere.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import date, timedelta
 from typing import Any
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
@@ -28,6 +29,13 @@ class Journal:
         self.symptoms: dict[str, dict[str, Any]] = {}
         # By ISO day: the level last announced for it.
         self.announced: dict[str, int] = {}
+        self._listeners: list[Callable[[], None]] = []
+
+    @callback
+    def async_add_listener(self, listener: Callable[[], None]) -> CALLBACK_TYPE:
+        """Called after each change of the symptoms."""
+        self._listeners.append(listener)
+        return lambda: self._listeners.remove(listener)
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
@@ -49,6 +57,8 @@ class Journal:
             "source": risk.source.value if risk else None,
         }
         await self._async_save()
+        for listener in list(self._listeners):
+            listener()
 
     async def async_announced(self, day: date, level: int) -> None:
         oldest = (day - timedelta(days=7)).isoformat()
